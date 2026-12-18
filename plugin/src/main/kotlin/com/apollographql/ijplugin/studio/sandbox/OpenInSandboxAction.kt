@@ -61,7 +61,7 @@ class OpenInSandboxAction : AnAction(
     val contents = contentsWithReferencedFragments(psiFile).urlEncoded()
 
     val endpointsModel = editor?.getUserData(GraphQLUIProjectService.GRAPH_QL_ENDPOINTS_MODEL)
-    val graphQLConfigEndpoint: GraphQLConfigEndpoint? = endpointsModel?.let { promptForEnvVariables(project, it.selectedItem) }
+    val graphQLConfigEndpoint: GraphQLConfigEndpoint? = endpointsModel?.let { promptForEnvVariables(project, it.selected) }
     val selectedEndpointUrl = graphQLConfigEndpoint?.url?.urlEncoded()
     val headers = graphQLConfigEndpoint?.headers?.formatAsJson()?.urlEncoded()
 

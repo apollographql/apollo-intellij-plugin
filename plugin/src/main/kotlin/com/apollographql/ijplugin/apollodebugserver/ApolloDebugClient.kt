@@ -1,7 +1,6 @@
 package com.apollographql.ijplugin.apollodebugserver
 
 import com.android.ddmlib.IDevice
-import com.android.tools.idea.adb.AdbShellCommandsUtil
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.ApolloRequest
 import com.apollographql.apollo.api.ApolloResponse
@@ -10,7 +9,7 @@ import com.apollographql.apollo.network.NetworkTransport
 import com.apollographql.apollo.network.http.LoggingInterceptor
 import com.apollographql.ijplugin.util.apollo3
 import com.apollographql.ijplugin.util.apollo4
-import com.apollographql.ijplugin.util.executeCatching
+import com.apollographql.ijplugin.util.executeShellCommandCatching
 import com.apollographql.ijplugin.util.logd
 import com.apollographql.ijplugin.util.logw
 import kotlinx.coroutines.flow.Flow
@@ -32,7 +31,7 @@ class ApolloDebugClient(
     }
 
     private fun IDevice.getApolloDebugPackageList(): Result<List<String>> {
-      val commandResult = AdbShellCommandsUtil.create(this).executeCatching("cat /proc/net/unix | grep $SOCKET_NAME_PREFIX | cat")
+      val commandResult = executeShellCommandCatching("cat /proc/net/unix | grep $SOCKET_NAME_PREFIX | cat")
       if (commandResult.isFailure) {
         val e = commandResult.exceptionOrNull()!!
         logw(e, "Could not list Apollo Debug packages")

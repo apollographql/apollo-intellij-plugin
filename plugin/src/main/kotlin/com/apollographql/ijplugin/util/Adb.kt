@@ -1,16 +1,30 @@
 package com.apollographql.ijplugin.util
 
-import com.android.tools.idea.adb.AdbShellCommandResult
-import com.android.tools.idea.adb.AdbShellCommandsUtil
+import com.android.adblib.DeviceSelector
+import com.android.adblib.shellAsText
+import com.android.ddmlib.IDevice
+import com.android.tools.idea.adblib.AdbLibApplicationService
 import kotlinx.coroutines.runBlocking
 
-fun AdbShellCommandsUtil.execute(command: String): AdbShellCommandResult {
+class AdbShellCommandResult(
+    val output: List<String>,
+    val isError: Boolean,
+)
+
+// Note: not using com.android.tools.idea.adb.AdbShellCommandsUtil, as its API changed in 2026.3 (IDevice -> ConnectedDevice)
+fun IDevice.executeShellCommand(command: String): AdbShellCommandResult {
   logd("Executing adb shell command: '$command'")
-  val result = runBlocking { executeCommand(command) }
-  logd("adb shell command result: isError=${result.isError}, isEmpty=${result.isEmpty}, output=${result.output.joinToString("\n")}")
+  val shellOutput = runBlocking {
+    AdbLibApplicationService.instance.session.deviceServices.shellAsText(DeviceSelector.fromSerialNumber(serialNumber), command)
+  }
+  val result = AdbShellCommandResult(
+      output = (shellOutput.stdout + shellOutput.stderr).lines().dropLastWhile { it.isEmpty() },
+      isError = shellOutput.exitCode != 0,
+  )
+  logd("adb shell command result: isError=${result.isError}, output=${result.output.joinToString("\n")}")
   return result
 }
 
-fun AdbShellCommandsUtil.executeCatching(command: String): Result<AdbShellCommandResult> = runCatching {
-  execute(command)
+fun IDevice.executeShellCommandCatching(command: String): Result<AdbShellCommandResult> = runCatching {
+  executeShellCommand(command)
 }

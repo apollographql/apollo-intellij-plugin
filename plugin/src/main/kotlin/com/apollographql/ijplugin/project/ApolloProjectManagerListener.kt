@@ -33,9 +33,10 @@ import javax.swing.Action
 class ApolloProjectActivity : ProjectActivity {
   override suspend fun execute(project: Project) {
     logd()
-    val descriptor = PluginManagerCore.getPlugin(PluginId.getId("com.intellij.lang.jsgraphql"))
-    logd("com.intellij.lang.jsgraphql isEnabled=${descriptor?.isEnabled}")
-    if (descriptor?.isEnabled == true) {
+    val graphQLPluginId = PluginId.getId("com.intellij.lang.jsgraphql")
+    val isGraphQLPluginEnabled = PluginManagerCore.isPluginInstalled(graphQLPluginId) && !PluginManagerCore.isDisabled(graphQLPluginId)
+    logd("com.intellij.lang.jsgraphql isEnabled=$isGraphQLPluginEnabled")
+    if (isGraphQLPluginEnabled) {
       runInEdt {
         IncompatiblePluginDialog(project).show()
       }

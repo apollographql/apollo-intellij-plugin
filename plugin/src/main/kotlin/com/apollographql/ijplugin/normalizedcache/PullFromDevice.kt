@@ -4,10 +4,9 @@ import com.android.adblib.DeviceSelector
 import com.android.adblib.syncRecv
 import com.android.ddmlib.AndroidDebugBridge
 import com.android.ddmlib.IDevice
-import com.android.tools.idea.adb.AdbShellCommandsUtil
 import com.android.tools.idea.adblib.AdbLibApplicationService
-import com.apollographql.ijplugin.util.execute
-import com.apollographql.ijplugin.util.executeCatching
+import com.apollographql.ijplugin.util.executeShellCommand
+import com.apollographql.ijplugin.util.executeShellCommandCatching
 import com.apollographql.ijplugin.util.logd
 import com.apollographql.ijplugin.util.logw
 import java.io.File
@@ -19,7 +18,7 @@ fun getConnectedDevices(): List<IDevice> {
 }
 
 fun IDevice.getDebuggablePackageList(): Result<List<String>> {
-  val commandResult = AdbShellCommandsUtil.create(this).executeCatching(
+  val commandResult = executeShellCommandCatching(
       // List all packages, and try run-as on them - if it succeeds, the package is debuggable
       "for p in \$(pm list packages -3 | cut -d : -f 2); do (run-as \$p true >/dev/null 2>&1 && echo \$p); done; true"
   )
@@ -38,7 +37,7 @@ fun IDevice.getDebuggablePackageList(): Result<List<String>> {
 }
 
 fun IDevice.getDatabaseList(packageName: String, databasesDir: String): Result<List<String>> {
-  val commandResult = AdbShellCommandsUtil.create(this).executeCatching("run-as $packageName ls -1 $databasesDir")
+  val commandResult = executeShellCommandCatching("run-as $packageName ls -1 $databasesDir")
   if (commandResult.isFailure) {
     val e = commandResult.exceptionOrNull()!!
     logw(e, "Could not list databases")
@@ -61,13 +60,12 @@ suspend fun pullFile(device: IDevice, appPackageName: String, remoteDirName: Str
   val localFile = File.createTempFile(remoteFileName.substringBeforeLast(".") + "-tmp", ".db")
   logd("Pulling $remoteFilePath to ${localFile.absolutePath}")
   val intermediateRemoteFilePath = "/data/local/tmp/${localFile.name}"
-  val shellCommandsUtil = AdbShellCommandsUtil.create(device)
   return runCatching {
-    var commandResult = shellCommandsUtil.execute("touch $intermediateRemoteFilePath")
+    var commandResult = device.executeShellCommand("touch $intermediateRemoteFilePath")
     if (commandResult.isError) {
       throw Exception("'touch' command failed")
     }
-    commandResult = shellCommandsUtil.execute("run-as $appPackageName sh -c 'cp $remoteFilePath $intermediateRemoteFilePath'")
+    commandResult = device.executeShellCommand("run-as $appPackageName sh -c 'cp $remoteFilePath $intermediateRemoteFilePath'")
     if (commandResult.isError) {
       throw Exception("'copy' command failed")
     }
@@ -78,7 +76,7 @@ suspend fun pullFile(device: IDevice, appPackageName: String, remoteDirName: Str
         adbLibSession.deviceServices.syncRecv(DeviceSelector.fromSerialNumber(device.serialNumber), intermediateRemoteFilePath, fileChannel)
       }
     } finally {
-      commandResult = shellCommandsUtil.execute("rm $intermediateRemoteFilePath")
+      commandResult = device.executeShellCommand("rm $intermediateRemoteFilePath")
       if (commandResult.isError) {
         logw("'rm' command failed")
       }

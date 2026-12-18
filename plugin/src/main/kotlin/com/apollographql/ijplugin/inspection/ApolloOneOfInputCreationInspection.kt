@@ -19,13 +19,15 @@ import com.intellij.lang.jsgraphql.psi.GraphQLInputObjectTypeDefinition
 import com.intellij.psi.PsiElementVisitor
 import com.intellij.psi.util.findTopmostParentOfType
 import com.intellij.psi.util.parentOfType
-import org.jetbrains.kotlin.idea.intentions.branchedTransformations.isNullExpression
+import org.jetbrains.kotlin.KtNodeTypes
 import org.jetbrains.kotlin.idea.references.mainReference
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtClass
+import org.jetbrains.kotlin.psi.KtConstantExpression
 import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
 import org.jetbrains.kotlin.psi.KtExpression
 import org.jetbrains.kotlin.psi.KtNameReferenceExpression
+import org.jetbrains.kotlin.psi.KtPsiUtil
 import org.jetbrains.kotlin.psi.KtVisitorVoid
 import org.jetbrains.kotlin.psi.psiUtil.containingClass
 
@@ -97,3 +99,7 @@ class ApolloOneOfInputCreationInspection : LocalInspectionTool() {
     }
   }
 }
+
+// Not using org.jetbrains.kotlin.idea.intentions.branchedTransformations.isNullExpression, which was removed in 2026.3
+private fun KtExpression.isNullExpression(): Boolean =
+  (KtPsiUtil.safeDeparenthesize(this) as? KtConstantExpression)?.node?.elementType == KtNodeTypes.NULL
