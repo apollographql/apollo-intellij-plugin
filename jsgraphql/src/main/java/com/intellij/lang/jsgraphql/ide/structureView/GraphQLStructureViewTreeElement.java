@@ -9,32 +9,102 @@ package com.intellij.lang.jsgraphql.ide.structureView;
 
 import com.google.common.collect.Lists;
 import com.intellij.ide.structureView.StructureViewTreeElement;
-import com.intellij.ide.structureView.impl.common.PsiTreeElementBase;
+import com.intellij.ide.util.treeView.smartTree.TreeElement;
+import com.intellij.navigation.ItemPresentation;
+import com.intellij.pom.Navigatable;
 import com.intellij.lang.jsgraphql.psi.*;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiNameIdentifierOwner;
+import com.intellij.psi.SmartPointerManager;
+import com.intellij.psi.SmartPsiElementPointer;
 import com.intellij.psi.util.PsiTreeUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import javax.swing.*;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * A node in the GraphQL structure tree view
  */
-public class GraphQLStructureViewTreeElement extends PsiTreeElementBase<PsiElement> {
+// Note: this used to extend PsiTreeElementBase, but that class was moved out of the platform core
+// into the Structure View plugin in 2026.3, which doesn't exist in earlier versions.
+public class GraphQLStructureViewTreeElement implements StructureViewTreeElement, ItemPresentation {
 
   final PsiElement childrenBase;
   private final PsiElement element;
+  private final SmartPsiElementPointer<PsiElement> elementPointer;
 
   public GraphQLStructureViewTreeElement(PsiElement childrenBase, PsiElement psiElement) {
-    super(psiElement);
     this.element = psiElement;
     this.childrenBase = childrenBase;
+    this.elementPointer = SmartPointerManager.createPointer(psiElement);
   }
 
   @Override
+  public @Nullable PsiElement getValue() {
+    PsiElement value = elementPointer.getElement();
+    return value != null && value.isValid() ? value : null;
+  }
+
+  @Override
+  public @NotNull ItemPresentation getPresentation() {
+    return this;
+  }
+
+  @Override
+  public @Nullable Icon getIcon(boolean unused) {
+    PsiElement value = getValue();
+    return value != null ? value.getIcon(0) : null;
+  }
+
+  @Override
+  public @Nullable String getLocationString() {
+    return null;
+  }
+
+  @Override
+  public void navigate(boolean requestFocus) {
+    if (getValue() instanceof Navigatable navigatable) {
+      navigatable.navigate(requestFocus);
+    }
+  }
+
+  @Override
+  public boolean canNavigate() {
+    return getValue() instanceof Navigatable navigatable && navigatable.canNavigate();
+  }
+
+  @Override
+  public boolean canNavigateToSource() {
+    return getValue() instanceof Navigatable navigatable && navigatable.canNavigateToSource();
+  }
+
+  @Override
+  public TreeElement @NotNull [] getChildren() {
+    if (getValue() == null) return EMPTY_ARRAY;
+    return getChildrenBase().toArray(StructureViewTreeElement.EMPTY_ARRAY);
+  }
+
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) return true;
+    if (o == null || getClass() != o.getClass()) return false;
+    return Objects.equals(getValue(), ((GraphQLStructureViewTreeElement)o).getValue());
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hashCode(getValue());
+  }
+
+  @Override
+  public String toString() {
+    return String.valueOf(getPresentableText());
+  }
+
   public @NotNull Collection<StructureViewTreeElement> getChildrenBase() {
     final List<StructureViewTreeElement> children = Lists.newArrayList();
 

@@ -16,7 +16,6 @@ import com.intellij.openapi.util.Ref;
 import com.intellij.openapi.util.text.StringUtil;
 import com.intellij.psi.*;
 import com.intellij.psi.text.BlockSupport;
-import com.intellij.psi.xml.XmlFile;
 import com.intellij.util.indexing.*;
 import com.intellij.util.io.BooleanDataDescriptor;
 import com.intellij.util.io.DataExternalizer;
@@ -45,7 +44,7 @@ public final class GraphQLFragmentNameIndex extends FileBasedIndexExtension<Stri
     }
 
     PsiFile psiFile = inputData.getPsiFile();
-    if (psiFile instanceof XmlFile && BlockSupport.isTooDeep(psiFile)) {
+    if (psiFile.getLanguage().isKindOf("XML") && BlockSupport.isTooDeep(psiFile)) {
       return Collections.emptyMap();
     }
 

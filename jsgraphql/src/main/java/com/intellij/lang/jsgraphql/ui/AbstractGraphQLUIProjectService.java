@@ -12,7 +12,6 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializer;
 import com.google.gson.JsonSyntaxException;
-import com.intellij.codeInsight.CodeSmellInfo;
 import com.intellij.codeInsight.hint.HintManager;
 import com.intellij.codeInsight.hint.HintManagerImpl;
 import com.intellij.codeInsight.hint.HintUtil;
@@ -55,7 +54,6 @@ import com.intellij.openapi.editor.Document;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.editor.ex.EditorEx;
 import com.intellij.openapi.editor.impl.EditorHeaderComponent;
-import com.intellij.openapi.fileEditor.FileDocumentManager;
 import com.intellij.openapi.fileEditor.FileEditor;
 import com.intellij.openapi.fileEditor.FileEditorManager;
 import com.intellij.openapi.fileEditor.FileEditorManagerListener;
@@ -69,11 +67,13 @@ import com.intellij.openapi.ui.ComboBox;
 import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.util.NlsSafe;
 import com.intellij.openapi.util.text.StringUtil;
-import com.intellij.openapi.vcs.CodeSmellDetector;
 import com.intellij.openapi.vfs.VirtualFile;
+import com.intellij.psi.PsiDocumentManager;
+import com.intellij.psi.PsiErrorElement;
 import com.intellij.psi.PsiFile;
 import com.intellij.psi.PsiFileFactory;
 import com.intellij.psi.codeStyle.CodeStyleManager;
+import com.intellij.psi.util.PsiTreeUtil;
 import com.intellij.testFramework.LightVirtualFile;
 import com.intellij.ui.EditorNotifications;
 import com.intellij.ui.IdeBorderFactory;
@@ -344,7 +344,7 @@ abstract public class AbstractGraphQLUIProjectService implements GraphQLUIProjec
       return;
     }
     final GraphQLConfigEndpoint selectedEndpoint =
-        GraphQLIntrospectionUtil.promptForEnvVariables(myProject, endpointsModel.getSelectedItem());
+        GraphQLIntrospectionUtil.promptForEnvVariables(myProject, endpointsModel.getSelected());
     if (selectedEndpoint == null || selectedEndpoint.getUrl() == null) {
       return;
     }
@@ -361,14 +361,12 @@ abstract public class AbstractGraphQLUIProjectService implements GraphQLUIProjec
       @NlsSafe String errorMessage = jse.getMessage();
       if (errorEditor != null) {
         errorEditor.getContentComponent().grabFocus();
-        final VirtualFile errorFile = FileDocumentManager.getInstance().getFile(errorEditor.getDocument());
-        if (errorFile != null) {
-          final List<CodeSmellInfo> errors = CodeSmellDetector.getInstance(myProject).findCodeSmells(
-              Collections.singletonList(errorFile));
-          for (CodeSmellInfo error : errors) {
-            errorMessage = error.getDescription();
+        final PsiFile errorPsiFile = PsiDocumentManager.getInstance(myProject).getPsiFile(errorEditor.getDocument());
+        if (errorPsiFile != null) {
+          final PsiErrorElement error = PsiTreeUtil.findChildOfType(errorPsiFile, PsiErrorElement.class);
+          if (error != null) {
+            errorMessage = error.getErrorDescription();
             errorEditor.getCaretModel().moveToOffset(error.getTextRange().getStartOffset());
-            break;
           }
         }
       } else {
