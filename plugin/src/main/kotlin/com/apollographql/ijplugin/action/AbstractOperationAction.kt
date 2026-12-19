@@ -55,7 +55,7 @@ abstract class AbstractOperationAction(dynamicText: Supplier<@NlsActions.ActionT
         ?: return
     val contents = contentsWithReferencedFragments(psiFile)
     val endpointsModel = editor?.getUserData(GraphQLUIProjectService.GRAPH_QL_ENDPOINTS_MODEL)
-    val graphQLConfigEndpoint: GraphQLConfigEndpoint? = endpointsModel?.let { promptForEnvVariables(project, it.selectedItem) }
+    val graphQLConfigEndpoint: GraphQLConfigEndpoint? = endpointsModel?.let { promptForEnvVariables(project, it.selected) }
     val selectedEndpointUrl = graphQLConfigEndpoint?.url
     val headers = graphQLConfigEndpoint?.headers?.mapValues { (_, v) -> v.toString() }
     val variablesEditor = editor?.getUserData(GraphQLUIProjectService.GRAPH_QL_VARIABLES_EDITOR)

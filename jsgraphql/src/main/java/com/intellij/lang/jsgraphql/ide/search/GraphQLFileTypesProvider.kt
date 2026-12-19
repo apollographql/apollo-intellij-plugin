@@ -1,6 +1,5 @@
 package com.intellij.lang.jsgraphql.ide.search
 
-import com.intellij.lang.html.HTMLLanguage
 import com.intellij.lang.jsgraphql.asSafely
 import com.intellij.lang.jsgraphql.ide.injection.GraphQLFileTypeContributor
 import com.intellij.openapi.Disposable
@@ -29,7 +28,7 @@ internal class GraphQLFileTypesProvider : Disposable {
       return true
     }
 
-    return fileType.asSafely<LanguageFileType>()?.language?.isKindOf(HTMLLanguage.INSTANCE) ?: false
+    return fileType.asSafely<LanguageFileType>()?.language?.isKindOf("HTML") ?: false
   }
 
   private fun getContributedFileTypes(): Collection<FileType> = contributedFileTypes.get()

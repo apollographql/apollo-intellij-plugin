@@ -30,7 +30,7 @@ public class GraphQLExecuteEditorAction extends AnAction {
     final Editor editor = e.getData(CommonDataKeys.EDITOR_EVEN_IF_INACTIVE);
     if (editor != null) {
       final GraphQLEndpointsModel endpointsModel = editor.getUserData(GraphQLUIProjectService.GRAPH_QL_ENDPOINTS_MODEL);
-      if (endpointsModel == null || endpointsModel.getSelectedItem() == null) {
+      if (endpointsModel == null || endpointsModel.getSelected() == null) {
         e.getPresentation().setEnabled(false);
         return;
       }

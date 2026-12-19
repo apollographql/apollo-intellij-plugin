@@ -15,7 +15,6 @@ import com.intellij.lang.jsgraphql.psi.GraphQLIdentifier;
 import com.intellij.openapi.fileTypes.FileType;
 import com.intellij.psi.*;
 import com.intellij.psi.text.BlockSupport;
-import com.intellij.psi.xml.XmlFile;
 import com.intellij.util.indexing.*;
 import com.intellij.util.io.DataExternalizer;
 import com.intellij.util.io.EnumDataDescriptor;
@@ -42,7 +41,7 @@ public final class GraphQLIdentifierIndex extends FileBasedIndexExtension<String
 
   private final DataIndexer<String, IdentifierKind, FileContent> myDataIndexer = inputData -> {
     PsiFile psiFile = inputData.getPsiFile();
-    if (psiFile instanceof XmlFile && BlockSupport.isTooDeep(psiFile)) {
+    if (psiFile.getLanguage().isKindOf("XML") && BlockSupport.isTooDeep(psiFile)) {
       return Collections.emptyMap();
     }
 

@@ -26,7 +26,7 @@ class GraphQLRunIntrospectionQueryAction : AnAction(
   override fun update(e: AnActionEvent) {
     val editor = e.getData(CommonDataKeys.EDITOR_EVEN_IF_INACTIVE) ?: return
     val endpointsModel = editor.getUserData(GraphQLUIProjectService.GRAPH_QL_ENDPOINTS_MODEL)
-    if (endpointsModel == null || endpointsModel.selectedItem == null) {
+    if (endpointsModel == null || endpointsModel.selected == null) {
       e.presentation.isEnabled = false
       return
     }
@@ -41,7 +41,7 @@ class GraphQLRunIntrospectionQueryAction : AnAction(
   override fun actionPerformed(e: AnActionEvent) {
     val project = e.project ?: return
     val editor = e.getData(CommonDataKeys.EDITOR_EVEN_IF_INACTIVE) ?: return
-    val endpoint = editor.getUserData(GraphQLUIProjectService.GRAPH_QL_ENDPOINTS_MODEL)?.selectedItem ?: return
+    val endpoint = editor.getUserData(GraphQLUIProjectService.GRAPH_QL_ENDPOINTS_MODEL)?.selected ?: return
     GraphQLIntrospectionService.getInstance(project).performIntrospectionQuery(endpoint)
   }
 }

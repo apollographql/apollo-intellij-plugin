@@ -16,7 +16,6 @@ import com.intellij.psi.PsiFile;
 import com.intellij.psi.PsiLanguageInjectionHost;
 import com.intellij.psi.PsiRecursiveElementVisitor;
 import com.intellij.psi.text.BlockSupport;
-import com.intellij.psi.xml.XmlFile;
 import com.intellij.util.indexing.*;
 import com.intellij.util.io.EnumeratorStringDescriptor;
 import com.intellij.util.io.KeyDescriptor;
@@ -38,7 +37,7 @@ public final class GraphQLInjectionIndex extends ScalarIndexExtension<String> {
 
   private final DataIndexer<String, Void, FileContent> myDataIndexer = inputData -> {
     PsiFile psiFile = inputData.getPsiFile();
-    if (psiFile instanceof XmlFile && BlockSupport.isTooDeep(psiFile)) {
+    if (psiFile.getLanguage().isKindOf("XML") && BlockSupport.isTooDeep(psiFile)) {
       return Collections.emptyMap();
     }
 
